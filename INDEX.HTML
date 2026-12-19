@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HR Retention &amp; Workforce Risk Intelligence (Static)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b2e;
+      --panel-2: #19243d;
+      --text: #e6edf7;
+      --muted: #9fb0c7;
+      --accent: #38bdf8;
+      --accent-2: #f59e0b;
+      --danger: #fb7185;
+      --border: #263554;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 56px; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      justify-content: space-between; align-items: flex-start;
+      border-bottom: 1px solid var(--border); padding-bottom: 20px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    .sub { margin: 0; color: var(--muted); max-width: 68ch; font-size: 0.95rem; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 10px; }
+    .source-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 16px; border-radius: 10px; text-decoration: none;
+      font-weight: 600; font-size: 0.9rem; border: 1px solid var(--border);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .source-btn.primary { background: var(--accent); color: #061322; border-color: transparent; }
+    .source-btn.secondary { background: var(--panel-2); color: var(--text); }
+    .source-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0;
+      background: var(--panel); padding: 14px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    select, button.tab {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 8px; font-size: 0.9rem; cursor: pointer;
+    }
+    button.tab.active { background: var(--accent); color: #061322; font-weight: 700; border-color: transparent; }
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.65rem; font-weight: 700; margin-top: 4px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+    canvas { width: 100%; height: 260px; background: var(--panel-2); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    pre {
+      margin: 0; padding: 14px; overflow-x: auto; border-radius: 10px;
+      background: #070b16; border: 1px solid var(--border); font-size: 0.82rem; color: #cbd5e1;
+    }
+    ul.clean-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.92rem; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .high { background: rgba(251, 113, 133, 0.18); color: var(--danger); }
+    .med { background: rgba(245, 158, 11, 0.18); color: var(--accent-2); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>HR Retention &amp; Workforce Risk Intelligence</h1>
+        <p class="sub">
+          Static GitHub Pages showcase (zero backend) presenting cleansed EDA findings, attrition drivers,
+          and SQL insight queries derived from the IBM HR Analytics Employee Attrition dataset.
+        </p>
+      </div>
+      <div class="btn-group">
+        <a class="source-btn primary" href="" aria-label="Dataset source link">Dataset Source Link</a>
+        <a class="source-btn secondary" href="" aria-label="SQL schema source link">SQL &amp; EDA Source Link</a>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Dashboard filters">
+      <label>
+        Department:
+        <select id="deptFilter">
+          <option value="ALL">All Departments</option>
+          <option value="Sales">Sales</option>
+          <option value="Research & Development">Research &amp; Development</option>
+          <option value="Human Resources">Human Resources</option>
+        </select>
+      </label>
+      <label>
+        Overtime Cohort:
+        <select id="otFilter">
+          <option value="ALL">All Staff</option>
+          <option value="OT">Overtime Only</option>
+          <option value="NO_OT">No Overtime</option>
+        </select>
+      </label>
+    </section>
+
+    <section class="kpis" id="kpiRow"></section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:1.05rem;">Attrition Rate by Department (%)</h2>
+        <canvas id="attritionChart" width="520" height="260"></canvas>
+      </div>
+      <div class="card">
+        <h2 style="margin:0 0 10px;font-size:1.05rem;">EDA &amp; Data Cleansing Summary</h2>
+        <ul class="clean-list">
+          <li><strong>Completeness:</strong> 1,470 rows, 0 duplicate <code>EmployeeNumber</code> keys, 0 nulls in core fields.</li>
+          <li><strong>Dropped Zero-Variance Columns:</strong> <code>EmployeeCount</code> (1), <code>StandardHours</code> (1), <code>Over18</code> (1).</li>
+          <li><strong>Normalization:</strong> Standardized <code>Attrition</code> and <code>OverTime</code> to binary flags; enforced non-negative tenure/income checks.</li>
+          <li><strong>Primary Signal:</strong> Overtime employees exit at roughly 2.5x–3x the rate of non-overtime peers.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <h2 style="margin:0 0 10px;font-size:1.05rem;">Cohort Insights Table</h2>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Department</th>
+              <th>Overtime</th>
+              <th>Headcount</th>
+              <th>Attrition %</th>
+              <th>Avg Monthly Pay</th>
+              <th>Risk Tier</th>
+            </tr>
+          </thead>
+          <tbody id="cohortBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:16px;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <button class="tab active" data-q="q1">Insight 1: Dept &amp; OT Lift</button>
+        <button class="tab" data-q="q2">Insight 2: Stagnation Watchlist</button>
+        <button class="tab" data-q="q3">Insight 3: Tenure Curve</button>
+      </div>
+      <pre id="sqlPreview"></pre>
+    </section>
+  </div>
+
+  <script>
+    // Static snapshot exported from MySQL vw_cleansed_hr aggregates (no backend)
+    const COHORT_DATA = [
+      { dept: "Sales", ot: "OT", headcount: 135, attritionPct: 32.6, avgPay: 6980, risk: "High" },
+      { dept: "Sales", ot: "NO_OT", headcount: 311, attritionPct: 14.8, avgPay: 6950, risk: "Medium" },
+      { dept: "Research & Development", ot: "OT", headcount: 292, attritionPct: 24.3, avgPay: 6320, risk: "High" },
+      { dept: "Research & Development", ot: "NO_OT", headcount: 669, attritionPct: 9.8, avgPay: 6270, risk: "Medium" },
+      { dept: "Human Resources", ot: "OT", headcount: 18, attritionPct: 38.9, avgPay: 6710, risk: "High" },
+      { dept: "Human Resources", ot: "NO_OT", headcount: 45, attritionPct: 11.1, avgPay: 6620, risk: "Medium" }
+    ];
+
+    const QUERIES = {
+      q1: `SELECT d.department_name, ROUND(AVG(e.attrition_flag)*100, 2) AS attrition_pct,\n       ROUND(AVG(CASE WHEN e.overtime_flag=1 THEN e.attrition_flag END)*100, 2) AS ot_attrition_pct\nFROM employees_clean e JOIN departments d ON d.department_id = e.department_id\nGROUP BY d.department_name ORDER BY attrition_pct DESC;`,
+      q2: `SELECT department_name, role_title, COUNT(*) AS at_risk_staff,\n       ROUND(AVG(years_since_last_promotion), 1) AS avg_yrs_since_promo\nFROM employees_clean WHERE attrition_flag=0 AND overtime_flag=1 AND years_since_last_promotion >= 2\nGROUP BY department_name, role_title ORDER BY at_risk_staff DESC;`,
+      q3: `SELECT CASE WHEN years_at_company < 2 THEN '0-1 yrs' WHEN years_at_company < 5 THEN '2-4 yrs'\n            WHEN years_at_company < 10 THEN '5-9 yrs' ELSE '10+ yrs' END AS tenure_band,\n       ROUND(AVG(attrition_flag)*100, 2) AS attrition_pct\nFROM employees_clean GROUP BY tenure_band;`
+    };
+
+    const deptFilter = document.getElementById("deptFilter");
+    const otFilter = document.getElementById("otFilter");
+    const kpiRow = document.getElementById("kpiRow");
+    const cohortBody = document.getElementById("cohortBody");
+    const sqlPreview = document.getElementById("sqlPreview");
+    const canvas = document.getElementById("attritionChart");
+    const ctx = canvas.getContext("2d");
+
+    function render() {
+      const dVal = deptFilter.value;
+      const oVal = otFilter.value;
+      const rows = COHORT_DATA.filter(r =>
+        (dVal === "ALL" || r.dept === dVal) && (oVal === "ALL" || r.ot === oVal)
+      );
+
+      const totalHC = rows.reduce((s, r) => s + r.headcount, 0);
+      const weightedAttr = totalHC
+        ? (rows.reduce((s, r) => s + r.headcount * r.attritionPct, 0) / totalHC).toFixed(1)
+        : "0.0";
+      const avgPay = totalHC
+        ? Math.round(rows.reduce((s, r) => s + r.headcount * r.avgPay, 0) / totalHC)
+        : 0;
+      const highRiskCount = rows.filter(r => r.risk === "High").reduce((s, r) => s + r.headcount, 0);
+
+      kpiRow.innerHTML = `
+        <div class="card"><div class="kpi-label">Filtered Headcount</div><div class="kpi-val">${totalHC}</div></div>
+        <div class="card"><div class="kpi-label">Weighted Attrition</div><div class="kpi-val">${weightedAttr}%</div></div>
+        <div class="card"><div class="kpi-label">Avg Monthly Pay</div><div class="kpi-val">$${avgPay.toLocaleString()}</div></div>
+        <div class="card"><div class="kpi-label">High-Risk Cohort</div><div class="kpi-val">${highRiskCount}</div></div>
+      `;
+
+      cohortBody.innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.dept}</td>
+          <td>${r.ot === "OT" ? "Yes" : "No"}</td>
+          <td>${r.headcount}</td>
+          <td>${r.attritionPct.toFixed(1)}%</td>
+          <td>$${r.avgPay.toLocaleString()}</td>
+          <td><span class="badge ${r.risk === "High" ? "high" : "med"}">${r.risk}</span></td>
+        </tr>
+      `).join("");
+
+      drawChart(rows);
+    }
+
+    function drawChart(rows) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const pad = { top: 24, right: 16, bottom: 52, left: 42 };
+      const plotW = canvas.width - pad.left - pad.right;
+      const plotH = canvas.height - pad.top - pad.bottom;
+      const maxVal = 45;
+
+      ctx.strokeStyle = "#263554";
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, pad.top + plotH);
+      ctx.lineTo(pad.left + plotW, pad.top + plotH);
+      ctx.stroke();
+
+      if (!rows.length) return;
+      const barW = Math.min(64, (plotW / rows.length) * 0.65);
+      const gap = plotW / rows.length;
+
+      rows.forEach((r, i) => {
+        const h = (r.attritionPct / maxVal) * plotH;
+        const x = pad.left + i * gap + (gap - barW) / 2;
+        const y = pad.top + plotH - h;
+
+        ctx.fillStyle = r.ot === "OT" ? "#fb7185" : "#38bdf8";
+        ctx.fillRect(x, y, barW, h);
+
+        ctx.fillStyle = "#e6edf7";
+        ctx.font = "11px system-ui";
+        ctx.textAlign = "center";
+        ctx.fillText(`${r.attritionPct}%`, x + barW / 2, y - 6);
+
+        ctx.fillStyle = "#9fb0c7";
+        ctx.fillText(r.dept.split(" ")[0], x + barW / 2, pad.top + plotH + 16);
+        ctx.fillText(r.ot, x + barW / 2, pad.top + plotH + 31);
+      });
+    }
+
+    document.querySelectorAll("button.tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("button.tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        sqlPreview.textContent = QUERIES[btn.dataset.q];
+      });
+    });
+
+    deptFilter.addEventListener("change", render);
+    otFilter.addEventListener("change", render);
+    sqlPreview.textContent = QUERIES.q1;
+    render();
+  </script>
+</body>
+</html>
