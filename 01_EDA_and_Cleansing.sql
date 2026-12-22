@@ -29,6 +29,8 @@ SELECT
     TRIM(JobRole) JobRole,
     TRIM(Gender) Gender,
     TRIM(MaritalStatus) AS MaritalStatus,
+	CASE WHEN UPPER(TRIM(overtime)) = 'YES' THEN 1 ELSE 0 end AS OVERTIME_FLAG,
+	CASE WHEN TRIM(UPPER(Attrition))  = 'YES' THEN 1 ELSE 0 END AS ATTRITION_FLAG,
     TRIM(JobLevel) AS JobLevel
 FROM RANKED_ROWS;
 SELECT * FROM VW_CLEANSED_HR;
